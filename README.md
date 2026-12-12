@@ -6,7 +6,7 @@ It's been a fun learning experience.
 This is a very simple mod that allows for the client-side use of custom capes.
 Users can apply custom capes to themselves and any other players, even if their account does not have an official Mojang cape.
 
-More detailed instructions for first time mod setup and installation can be found in `Tutorial.md`
+More detailed instructions for first time mod setup and installation can be found in the [Tutorial](Tutorial.md)
 
 ## Brief Feature Overview: 
 1. This mod is supported for Minecraft version 26.1.2 and up for the Fabric modloader only.
