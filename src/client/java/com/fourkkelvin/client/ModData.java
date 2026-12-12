@@ -10,6 +10,7 @@ public class ModData {
     private ArrayList<ArrayList<Object>> playerData = new ArrayList<>();
 
     // The keyword 'volatile' guarantees the Render thread instantly sees changes made by the main thread
+    // This is needed in order to properly enable/disable capes instantly in-game after updating the hashset of disabled uuids.
     private transient volatile HashSet<UUID> disabledUuidCache = new HashSet<>();
 
     // Define getters and setters for root class
@@ -35,6 +36,7 @@ public class ModData {
 
 
     // AI: Hard for me to grasp caching and updating textures in multiple threads. well, I got some of the way there without copy/pasting...whatever
+    // Basically updating the disabled cape hashset
     public void rebuildCache() {
         HashSet<UUID> newCache = new HashSet<>();
         if (playerData != null) {

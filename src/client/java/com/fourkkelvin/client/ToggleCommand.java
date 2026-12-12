@@ -126,7 +126,7 @@ public class ToggleCommand {
                                 output = "Custom cape for " + targetPlayer + " enabled";
                                 playerDataList.get(row).set(1, true);
                                 currentData.setPlayerData(playerDataList);
-                                currentData.rebuildCache();
+                                currentData.rebuildCache(); // ensure that we rebuild the disabled cape cache
                                 ModDataReader.save();
                             }
                         } else {

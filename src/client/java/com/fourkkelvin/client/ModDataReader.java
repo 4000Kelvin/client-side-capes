@@ -10,8 +10,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 
-import static java.nio.file.Files.readAllLines;
-
 public class ModDataReader {
 
 
@@ -29,8 +27,7 @@ public class ModDataReader {
             save();
             System.out.println("[Client-Side-Capes] Generated default Client-Side-Capes configuration file.");
         // Now load config data
-        currentData.rebuildCache(); // <-- Add this
-        return;
+        currentData.rebuildCache();
     }
 
     public static void loadExistingData() throws IOException {
@@ -38,7 +35,7 @@ public class ModDataReader {
         try (BufferedReader reader = Files.newBufferedReader(jsonPath)) {
             currentData = mapper.readValue(reader, ModData.class);
         }
-        currentData.rebuildCache(); // <-- Add this
+        currentData.rebuildCache();
     }
 
     public static ModData getCurrentData() {
