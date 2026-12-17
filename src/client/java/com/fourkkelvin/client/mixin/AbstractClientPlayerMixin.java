@@ -47,20 +47,22 @@ public class AbstractClientPlayerMixin {
         PlayerSkin originalTextures = cir.getReturnValue();
 
         if (originalTextures == null) return;
-
+        /*
         // Interesting lesson learned here. The Cape and player rendering is (of course) a constant process occurring (looping??) all the time in game.
         // So all we need is a simple conditional to our isModEnabled boolean to toggle the mod on/off such that, on the next available tick?, we update the player models. Neat, we don't even need to connect our command logic.
         ModData currentData = ModDataReader.getCurrentData();
         if (!currentData.isModEnabled()) {
             return;
         }
-
+         */
         AbstractClientPlayer player = (AbstractClientPlayer) (Object) this;
         UUID playerUuid = player.getUUID();
-
+        /*
         if (currentData.isPlayerDisabled(playerUuid)) {
             return;
         }
+
+         */
 
         // This is where we are getting our cape data for a given UUID
         ClientAsset.ResourceTexture matchedCape = CustomCapeRegistry.UUID_CAPE_MAP.get(playerUuid);
@@ -68,10 +70,10 @@ public class AbstractClientPlayerMixin {
         // Overlay the cape leave all other skin elements unchanged
         if (matchedCape != null) {
                 PlayerSkin.Patch capePatch = new PlayerSkin.Patch(
-                        Optional.empty(),                    // Body skin layer
-                        Optional.of(matchedCape),            // cape goes here
-                        Optional.empty(),                    // Elytra
-                        Optional.empty()                     // Player size
+                        Optional.empty(),               // body
+                        Optional.of(matchedCape),            // cape
+                        Optional.empty(),                    // elytra
+                        Optional.empty()                     // model
                 );
 
                 cir.setReturnValue(originalTextures.with(capePatch));

@@ -2,7 +2,6 @@ package com.fourkkelvin.client;
 
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -16,9 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Objects;
-import java.util.UUID;
 
 public class ToggleCommand {
 
@@ -44,63 +40,69 @@ public class ToggleCommand {
                             .executes(context -> {
                                 FabricClientCommandSource source = context.getSource();
                                 try {
-                                    ToggleCommand.runModToggle(true, source, null);
+                                    ToggleCommand.runModToggle(true, source);
                                 } catch (IOException e) {
                                     throw new RuntimeException(e);
                                 }
                                 return 1;
                             })
                             // Execute only if playername given
-                            .then(ClientCommands.argument("playerName", StringArgumentType.string())
-                                    .suggests(playerSuggestions)
-                                    .executes(context -> {
-                                        FabricClientCommandSource source = context.getSource();
-                                        String targetPlayer = StringArgumentType.getString(context, "playerName");
-                                        try {
-                                            ToggleCommand.runModToggle(true, source, targetPlayer);
-                                        } catch (IOException e) {
-                                            throw new RuntimeException(e);
-                                        }
-                                        return 1;
-                                    })
-                            )
+                            //.then(ClientCommands.argument("playerName", StringArgumentType.string())
+                            //        .suggests(playerSuggestions)
+                            //        .executes(context -> {
+                            //            FabricClientCommandSource source = context.getSource();
+                            //            String targetPlayer = StringArgumentType.getString(context, "playerName");
+                            //            try {
+                            //                ToggleCommand.runModToggle(true, source, targetPlayer);
+                            //            } catch (IOException e) {
+                            //                throw new RuntimeException(e);
+                            //            }
+                            //            return 1;
+                            //        })
+                            //)
                     )
                     // DISABLE BRANCH
                     .then(ClientCommands.literal("disable")
                             .executes(context -> {
                                 FabricClientCommandSource source = context.getSource();
                                 try {
-                                    ToggleCommand.runModToggle(false, source, null);
+                                    ToggleCommand.runModToggle(false, source);
                                 } catch (IOException e) {
                                     throw new RuntimeException(e);
                                 }
                                 return 1;
                             })
                             // Execute only if playername given
-                            .then(ClientCommands.argument("playerName", StringArgumentType.string())
-                                    .suggests(playerSuggestions)
-                                    .executes(context -> {
-                                        FabricClientCommandSource source = context.getSource();
-                                        String targetPlayer = StringArgumentType.getString(context, "playerName");
-                                        try {
-                                            ToggleCommand.runModToggle(false, source, targetPlayer);
-                                        } catch (IOException e) {
-                                            throw new RuntimeException(e);
-                                        }
-                                        return 1;
-                                    })
-                            )
+                            //.then(ClientCommands.argument("playerName", StringArgumentType.string())
+                            //        .suggests(playerSuggestions)
+                            //        .executes(context -> {
+                            //            FabricClientCommandSource source = context.getSource();
+                            //            String targetPlayer = StringArgumentType.getString(context, "playerName");
+                            //            try {
+                            //                ToggleCommand.runModToggle(false, source, targetPlayer);
+                            //           } catch (IOException e) {
+                            //                throw new RuntimeException(e);
+                            //            }
+                            //            return 1;
+                            //        })
+                            //)
                     )
             );
         });
     }
 
-    private static void runModToggle(boolean enabled, FabricClientCommandSource source, String targetPlayer) throws IOException, CommandSyntaxException {
+    private static void runModToggle(boolean enabled, FabricClientCommandSource source) throws IOException, CommandSyntaxException {
         String output = "";
         MutableComponent outPrefix = Component.literal("[").append(Component.literal("ClientSideCapes").withStyle(ChatFormatting.DARK_GREEN).append(Component.literal("]: ").withStyle(ChatFormatting.WHITE)));
 
         ModData currentData = ModDataReader.getCurrentData();
 
+        // So this player-specific toggling was really cool, but kinda useless.
+        // It is also currently broken in the latest version with some changes in how the capes are rendered.
+        // Keeping all the code here for potentially future things......
+        // But we force the command to never go into player-specific mode.
+
+        /*
         if (targetPlayer != null) {
             // Grab the uuid of the target player currently online (a little redundant but...whatever)
             UUID targetUuid = null;
@@ -156,6 +158,8 @@ public class ToggleCommand {
             }
 
         } else {
+
+         */
             // Mod-wide Toggling
             if (enabled) {
                 if (currentData.isModEnabled()) {
@@ -179,4 +183,4 @@ public class ToggleCommand {
             source.sendFeedback(outPrefix.append(Component.literal(output)));
         }
     }
-}
+//}

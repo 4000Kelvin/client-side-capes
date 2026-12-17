@@ -1,69 +1,82 @@
 package com.fourkkelvin.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.GpuFormat;
+import com.mojang.renderpearl.api.device.GpuDevice;
+import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.ClientAsset;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.Pack;
+
 import java.io.File;
 import java.io.FileInputStream;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.nio.ByteBuffer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
+import java.util.stream.Stream;
 
 public class CustomCapeRegistry {
 
+    // Hashmaps are basically a python dictionary
     public static final Map<UUID, ClientAsset.ResourceTexture> UUID_CAPE_MAP = new HashMap<>();
 
     public static void scanAndRegisterCapes() {
-        try {
-            File gameDir = Minecraft.getInstance().gameDirectory;
-            File capesFolder = new File(gameDir, "custom_capes");
 
-            File[] files = capesFolder.listFiles();
-            if (files == null || files.length == 0) {
-                return;
-            }
+        Pack capePack = Minecraft.getInstance().getResourcePackRepository().getPack("file/Custom Capes.zip");
 
-            for (File file : files) {
-                if (file.isFile() && file.getName().endsWith(".png")) {
-                    String fileName = file.getName().replace(".png", "");
+        System.out.println("[ClientSideCapes] Scanning Custom Capes Pack for Textures");
 
+        List<String> capeFilenames = new ArrayList<>();
+
+        if (capePack == null) {
+            System.out.println("[ClientSideCapes] Cape pack not found!");
+            return;
+        }
+
+        try (Stream<PackResources> packResourcesStream = capePack.open()) {
+            packResourcesStream.forEach(packResources -> {
+                System.out.println("[ClientSideCapes] Opened Pack");
+                packResources.listResources(PackType.CLIENT_RESOURCES, "client-side-capes", "textures", (location, streamSupplier) -> {
+                    String capePath = location.getPath();
+                    if (capePath.endsWith(".png")) {
+                        String filename = capePath.substring(capePath.lastIndexOf("/") + 1);
+                        String uuidName = filename.split("\\.")[0];
+                        System.out.println("[ClientSideCapes] Added " + uuidName + " texture file to cape filename list");
+                        capeFilenames.add(uuidName);
+                    }
+                });
+            });
+
+                for (String fileName : capeFilenames) {
                     try {
-                        // This is where we get into territory that I really don't understand at this time. But Google AI says we apparently need to do all this in order to properly find and load the cape file into memory for a given UUID
-                        // I've dealt with learning how to convert various image formats between "in storage" vs "in use/memory" formats in another project, and it was a pain in the ass.
-                        // So I'm letting AI help here. In short, we are converting to in-memory image formats that java/minecraft can understand at runtime
-
                         UUID playerUuid = UUID.fromString(fileName);
+                        // Adds lookup key for cape texture
+                        ClientAsset.ResourceTexture capeAsset = new ClientAsset.ResourceTexture(Identifier.fromNamespaceAndPath("client-side-capes", fileName));
 
-                        // 1. Establish a clean rendering cache tracking lookup key
-                        Identifier capeId = Identifier.fromNamespaceAndPath("client-side-capes", "external_cape_" + fileName);
+                        // Inside scanAndRegisterCapes(), after creating capeAsset:
+                        Identifier texturePath = capeAsset.texturePath();
+                        boolean existsInActivePacks = Minecraft.getInstance().getResourceManager().getResource(texturePath).isPresent();
+                        System.out.println("[ClientSideCapes] Path: " + texturePath + " | Found in active packs: " + existsInActivePacks);
 
-                        // 2. Stream physical disk data directly into internal memory arrays
-                        try (FileInputStream stream = new FileInputStream(file)) {
-                            NativeImage nativeImage = NativeImage.read(stream);
+                        // Cache the UUID key and capeAsset
+                        UUID_CAPE_MAP.put(playerUuid, capeAsset);
 
-                            // Adjust constructor variables based on your mapping's Supplier criteria if needed
-                            DynamicTexture texture = new DynamicTexture(() -> "external_cape_" + fileName, nativeImage);
-
-                            // 3. Force-register the bitmap asset directly into active texture buffer memory
-                            Minecraft.getInstance().getTextureManager().register(capeId, texture);
-                        }
-
-                        ClientAsset.ResourceTexture standardRecordAsset = new ClientAsset.ResourceTexture(capeId, capeId);
-
-                        // Cache the record into our active map directory index
-                        UUID_CAPE_MAP.put(playerUuid, standardRecordAsset);
-                        System.out.println("[ClientSideCapes] Successfully loaded dynamic cape record for UUID: " + playerUuid);
-
+                        System.out.println("[ClientSideCapes] Successfully loaded cape lookup key for UUID: " + playerUuid);
                     } catch (IllegalArgumentException e) {
-                        System.out.println("[ClientSideCapes] Skipped non-UUID string file format: " + file.getName());
+                        System.out.println("[ClientSideCapes] Skipped non-UUID string file format: " + fileName);
                     }
                 }
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+
+        } catch (Throwable t) {
+            t.printStackTrace();
+        };
     }
 }
 
