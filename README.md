@@ -9,12 +9,9 @@ Users can apply custom capes to themselves and any other players, even if their 
 More detailed instructions for first time mod setup and installation can be found in the [Tutorial](Tutorial.md)
 
 ## Brief Feature Overview: 
-1. This mod is supported for Minecraft version 26.1.2 and up for the Fabric modloader only.
+1. This mod has supported versions for Minecraft version 26.1.2 and up for the Fabric modloader only.
 
-2. This mod does not support grabbing capes from any major cape databases (though there are other mods that can do that for you). To add a new cape, place `.png` texture files into the `custom_capes` folder inside your `.minecraft` folder. All capes MUST be named as the desired account's Java `UUID`.
-
-3. There is a basic toggle command feature. For example, to toggle all custom capes off: `/customcapes disable`. Use the `enable` argument to turn on capes.
-You can also toggle specfic player capes by passing the player username as an argument to the above command. For example: `/customcapes disable username`
+2. This mod does not support grabbing capes from any major cape databases (though there are other mods that can do that for you). This mod expects a resource pack containing custom cape textures. An example can be found here [here](Custom Capes.zip) To add a new cape, place `.png` files into the `assets/client-side-capes/textures` folder. All capes MUST be named as the desired account's Java `UUID`.
 
 ## Thanks:
 Kaupenjoe (www.youtube.com/@ModdingByKaupenjoe)

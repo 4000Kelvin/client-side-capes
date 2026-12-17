@@ -11,42 +11,26 @@ You will need the Fabric API in your `mods` folder from here (https://modrinth.c
 ## Step 2: Mod Installation
 Navigate to the releases page in the GitHub and download the most recent `.jar` file to the .minecraft `mods` folder (same location as Fabric API jar).
 
-Prior to setting up any custom capes ensure that Minecraft launches with the mod working. You should see that a new folder `custom_capes` is created in the `.minecraft` folder (this will be where you place your cape PNG textures).
-
 ## Step 3: Adding a Custom Cape
-Your cape texture MUST satisfy three requirements:
+To actually see your cape, you must enable a resource pack. A template can be found [here](Custom Capes.zip).
+Several requirements MUST be satisfied:
 
-1. Must be a PNG file
-2. Should be place in the `custom_capes` directory
+1. Cape texture MUST be a PNG file
+2. Should be place in the `assets/client-side-capes/textures` directory.
 3. File name must match the Java `UUID` for the player account you are adding a cape for. The `UUID` is NOT the same as the account username. You can look up the `UUID` for any account here: https://namemc.com/.
 
-For example, if we wanted to add a custom cape for the `Technoblade` account, the cape file would be named: `b876ec32-e396-476b-a115-8438d83c67d4.png` 
+For example, if we wanted to add a custom cape for the `Technoblade` account, the cape file would be named: `b876ec32-e396-476b-a115-8438d83c67d4.png`
 
 (Yes, using the UUID name is a bit inconvenient, sorry)
+
+4. Resource pack MUST be named `Custom Capes.zip` and follow the template directory structure provided.
 
 # Client Side Capes Usage
 
 ## Useful info
-1. This mod will load cape files only upon entering a world. So whenever you add a cape you'll need to rejoin the world to view it.
-2. Note that, when enabled, this mod will override a player's official Mojang cape.
-3. If you ever run into issues with the mod not working or crashing the game on world-load, first try deleting the `client-side-capes.json` file under `.minecraft/config` directory. Sometimes the configuration data for the mod can get corrupted. This will not delete your cape files. If issues persist, let me know.
-
-## Command Usages
-
-*Mod-wide Cape Toggling*
-
-Disable all capes: `/customcapes disable`
-
-Enable all capes: `/customcapes enable`
-
-------------------
-
-*Player-Specific Cape Toggling*
-
-Disable one player cape: `/customcapes disable username`
-
-Enable one player cape: `/customcapes enable username`
-
+1. Note that, when enabled, this mod will override a player's official Mojang cape
 
 # Issues / Bugs / Suggestions
 If there are any issues or weird behaviors that need resolved, let me know. They certainly may exist.
+
+NOTE: This version of the mod is BRAND NEW and has a lot of rendering and functionality changes due to things that broke when updating to Minecraft version `26.4`.
